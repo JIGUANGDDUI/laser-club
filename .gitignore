@@ -1,0 +1,9 @@
+# 运行时数据，不要提交
+data/
+*.db
+*.db-wal
+*.db-shm
+__pycache__/
+*.pyc
+*.log
+.bak
