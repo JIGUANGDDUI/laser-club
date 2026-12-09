@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Laser 俱乐部 · 上机台</title>
+<style>
+:root{
+  --bg:#0a0c12; --bg2:#12141d; --card:rgba(24,27,38,.78);
+  --line:rgba(255,255,255,.07);
+  --cyan:#2fe1c6; --violet:#7c5cff; --red:#ff5c6e;
+  --text:#e9edf6; --dim:#8a92a3;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;min-height:100%;display:flex;justify-content:center;
+  background:
+    radial-gradient(900px 520px at 12% -10%, rgba(47,225,198,.16), transparent 62%),
+    radial-gradient(760px 480px at 96% 4%, rgba(124,92,255,.18), transparent 60%),
+    radial-gradient(700px 500px at 50% 110%, rgba(47,225,198,.08), transparent 65%),
+    var(--bg);
+  color:var(--text);
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+  padding:20px 16px 34px;
+}
+.shell{width:100%;max-width:430px}
+
+/* 顶栏 */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);
+  box-shadow:0 0 12px var(--cyan);animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.brand h1{font-size:16px;margin:0;letter-spacing:.5px;font-weight:700}
+.brand span{display:block;font-size:11px;color:var(--dim);margin-top:2px;font-weight:400}
+.badge{font-size:11px;color:var(--dim);border:1px solid var(--line);
+  padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.03)}
+.badge.on{color:var(--cyan);border-color:rgba(47,225,198,.35)}
+
+/* 主卡 */
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.main{padding:22px 20px 18px;text-align:center;position:relative;overflow:hidden}
+.main::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(320px 160px at 50% -20%,rgba(47,225,198,.12),transparent 70%)}
+.ring{position:relative;width:246px;height:246px;margin:4px auto 2px}
+.ring svg{transform:rotate(-90deg)}
+.ring .track{fill:none;stroke:rgba(255,255,255,.06);stroke-width:12}
+.ring .prog{fill:none;stroke:url(#g1);stroke-width:12;stroke-linecap:round;
+  transition:stroke-dashoffset .45s linear,stroke .4s}
+.ring-in{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px}
+.clock{font:700 40px/1 "Consolas","SF Mono",Menlo,monospace;letter-spacing:1px;
+  font-variant-numeric:tabular-nums}
+.clock-label{font-size:11px;color:var(--dim);letter-spacing:2px}
+.state{font-size:12px;color:var(--dim);margin-top:6px}
+.state.on{color:var(--cyan)}
+
+.costline{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:14px 0 4px}
+.money{font:700 34px/1 "Consolas","SF Mono",Menlo,monospace;color:var(--cyan);
+  font-variant-numeric:tabular-nums;text-shadow:0 0 24px rgba(47,225,198,.35)}
+.money small{font-size:14px;color:var(--dim);margin-left:2px;font-weight:600}
+.costsub{font-size:11px;color:var(--dim)}
+
+/* 按钮 */
+.acts{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
+button{font-family:inherit;border:0;cursor:pointer;transition:.22s;font-weight:700}
+.btn-go{padding:17px;border-radius:16px;font-size:17px;letter-spacing:4px;color:#04120f;
+  background:linear-gradient(135deg,#46f0d4,#22c6ae);
+  box-shadow:0 10px 26px rgba(47,225,198,.28)}
+.btn-go:active{transform:translateY(1px)}
+.btn-go[disabled]{background:rgba(255,255,255,.06);color:#5b6274;box-shadow:none;cursor:default}
+.btn-off{padding:15px;border-radius:16px;font-size:15px;letter-spacing:3px;
+  color:var(--text);background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.btn-off[disabled]{color:#4d5464;cursor:default}
+.btn-off.armed{color:#0b0d14;background:linear-gradient(135deg,#ff7a86,#ff4f61);
+  border-color:transparent;box-shadow:0 10px 26px rgba(255,92,110,.25)}
+
+/* 副卡 */
+.sub{margin-top:14px;padding:14px 16px}
+.sub h3{margin:0 0 10px;font-size:12px;color:var(--dim);font-weight:600;letter-spacing:1px}
+.fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.field{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.field label{display:block;font-size:10px;color:var(--dim);margin-bottom:3px}
+.field input{width:100%;background:transparent;border:0;outline:none;color:var(--text);
+  font:700 15px/1.3 "Consolas",monospace;padding:0}
+.field input:disabled{color:#6b7385}
+.hintrow{display:flex;justify-content:space-between;margin-top:10px;font-size:11px;color:var(--dim)}
+
+/* 记录 */
+.logs{margin-top:14px;padding:14px 16px}
+.loghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.loghead h3{margin:0;font-size:12px;color:var(--dim);font-weight:600;letter-spacing:1px}
+.loghead button{background:transparent;color:var(--cyan);font-size:11px;padding:4px 2px}
+.rec{display:flex;justify-content:space-between;align-items:center;padding:9px 0;
+  border-top:1px solid var(--line);font-size:12px}
+.rec:first-of-type{border-top:0}
+.rec .t{color:var(--text)}
+.rec .d{color:var(--dim);font-size:11px;margin-top:2px}
+.rec .a{font:700 14px "Consolas",monospace;color:var(--cyan)}
+.empty{font-size:12px;color:#5d6474;padding:8px 0}
+
+.foot{margin-top:14px;display:flex;justify-content:space-between;align-items:center;
+  font-size:11px;color:#565d6d}
+.foot a{color:var(--dim);text-decoration:none;border-bottom:1px dotted rgba(255,255,255,.18)}
+
+/* 结算弹窗 */
+.mask{position:fixed;inset:0;background:rgba(5,7,12,.72);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+.mask.show{display:flex}
+.bill{width:100%;max-width:340px;background:#161922;border:1px solid rgba(47,225,198,.25);
+  border-radius:22px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.6);text-align:center}
+.bill h2{margin:0 0 4px;font-size:15px;letter-spacing:2px;color:var(--cyan)}
+.bill .bsub{font-size:11px;color:var(--dim);margin-bottom:16px}
+.bill .row{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;
+  border-bottom:1px dashed rgba(255,255,255,.07)}
+.bill .row span:first-child{color:var(--dim)}
+.bill .total{margin:16px 0 18px;font:700 36px/1 "Consolas",monospace;color:var(--cyan)}
+.bill .total i{font-size:14px;font-style:normal;color:var(--dim);margin-right:2px}
+.bill button{width:100%;padding:14px;border-radius:14px;background:linear-gradient(135deg,#46f0d4,#22c6ae);
+  color:#04120f;font-size:15px;letter-spacing:3px}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="top">
+    <div class="brand">
+      <div class="dot"></div>
+      <div>
+        <h1>Laser 俱乐部</h1>
+        <span>上机台 · 计时 · 网费结算</span>
+      </div>
+    </div>
+    <div class="badge" id="badge">检测中</div>
+  </div>
+
+  <div class="card main">
+    <div class="ring">
+      <svg width="246" height="246" viewBox="0 0 246 246">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2fe1c6"/>
+            <stop offset="100%" stop-color="#7c5cff"/>
+          </linearGradient>
+        </defs>
+        <circle class="track" cx="123" cy="123" r="110"/>
+        <circle class="prog" id="prog" cx="123" cy="123" r="110"
+                stroke-dasharray="691.2" stroke-dashoffset="691.2"/>
+      </svg>
+      <div class="ring-in">
+        <div class="clock" id="clock">00:00:00</div>
+        <div class="clock-label">本次已用时长</div>
+        <div class="state" id="state">未上机</div>
+      </div>
+    </div>
+
+    <div class="costline">
+      <div class="money" id="money">0.00</div>
+      <small>元</small>
+    </div>
+    <div class="costsub" id="costsub">按 10.00 元/小时计</div>
+
+    <div class="acts">
+      <button class="btn-go" id="btnOn">上 机</button>
+      <button class="btn-off" id="btnOff" disabled>下 机 结 算</button>
+    </div>
+  </div>
+
+  <div class="card sub">
+    <h3>计费设置</h3>
+    <div class="fields">
+      <div class="field">
+        <label>单价 元/小时</label>
+        <input id="rate" type="number" step="0.5" min="1" value="10">
+      </div>
+      <div class="field">
+        <label>预计时长 小时</label>
+        <input id="plan" type="number" step="0.5" min="0.5" value="4">
+      </div>
+      <div class="field">
+        <label>最低消费 元</label>
+        <input id="minfee" type="number" step="1" min="0" value="0">
+      </div>
+    </div>
+    <div class="hintrow">
+      <span id="planhint">进度 0% · 剩余 4.0 小时</span>
+      <span>超时不额外加价</span>
+    </div>
+  </div>
+
+  <div class="card logs">
+    <div class="loghead">
+      <h3>最近记录</h3>
+      <button id="btnCsv">导出 CSV</button>
+    </div>
+    <div id="recs"><div class="empty">还没有记录，点上机会开始计时</div></div>
+  </div>
+
+  <div class="foot">
+    <span id="footurl">本机服务：未连接</span>
+    <a href="#/admin" id="adminlink">管理后台</a>
+  </div>
+</div>
+
+<div class="mask" id="mask">
+  <div class="bill">
+    <h2>下机结算</h2>
+    <div class="bsub">本次上网费用</div>
+    <div class="row"><span>上机时间</span><span id="b1">—</span></div>
+    <div class="row"><span>下机时间</span><span id="b2">—</span></div>
+    <div class="row"><span>本次时长</span><span id="b3">—</span></div>
+    <div class="row"><span>计费单价</span><span id="b4">—</span></div>
+    <div class="total"><i>¥</i><span id="b5">0.00</span></div>
+    <button id="btnBillOk">确 认 并 关 闭</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY='laser_desk_v1', RKEY='laser_desk_recs_v1';
+  var CIRC=2*Math.PI*110;
+  var $=function(id){return document.getElementById(id)};
+  var sess=load(KEY,null);
+  var recs=load(RKEY,[]);
+
+  function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function pad(n){return (n<10?'0':'')+n}
+  function dur(sec){
+    sec=Math.max(0,Math.floor(sec));
+    var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+    return pad(h)+':'+pad(m)+':'+pad(s);
+  }
+  function durText(sec){
+    sec=Math.max(0,Math.floor(sec));
+    var h=Math.floor(sec/3600),m=Math.round(sec%3600/60);
+    if(h&&m)return h+' 小时 '+m+' 分';
+    if(h)return h+' 小时';
+    return m+' 分钟';
+  }
+  function money(sec,rate,minfee){
+    var a=rate*(sec/3600);
+    if(a<minfee)a=minfee;
+    return Math.round(a*100)/100;
+  }
+  function nowStr(d){
+    return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '
+      +pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+  }
+
+  // 读设置
+  var rateEl=$('rate'),planEl=$('plan'),minEl=$('minfee');
+  if(sess){
+    rateEl.value=sess.rate; planEl.value=sess.plan; minEl.value=sess.minfee;
+  }
+  function rate(){var v=parseFloat(rateEl.value);return isFinite(v)&&v>0?v:10}
+  function planH(){var v=parseFloat(planEl.value);return isFinite(v)&&v>0?v:4}
+  function minfee(){var v=parseFloat(minEl.value);return isFinite(v)&&v>=0?v:0}
+
+  function setInputs(lock){
+    [rateEl,planEl,minEl].forEach(function(e){e.disabled=lock});
+  }
+
+  function render(){
+    var running=!!(sess&&sess.startAt);
+    var elapsed=running?(Date.now()-sess.startAt)/1000:0;
+    $('clock').textContent=dur(elapsed);
+    var r=rate(),p=planH(),mf=minfee();
+    $('money').textContent=money(elapsed,r,mf).toFixed(2);
+    $('costsub').textContent='按 '+r.toFixed(2)+' 元/小时计'+(mf>0?'，最低 '+mf.toFixed(0)+' 元':'');
+
+    var ratio=running?Math.min(1,elapsed/(p*3600)):0;
+    var prog=$('prog');
+    prog.style.strokeDashoffset=String(CIRC*(1-ratio));
+    var over=running&&elapsed>p*3600;
+    prog.style.stroke=over?'#ff5c6e':'url(#g1)';
+
+    var pct=Math.round(ratio*100);
+    $('planhint').textContent=over
+      ? '已超出预计 '+dur(elapsed-p*3600)
+      : '进度 '+pct+'% · 剩余 '+Math.max(0,p-elapsed/3600).toFixed(1)+' 小时';
+
+    $('state').textContent=running?'营业中':'未上机';
+    $('state').className='state'+(running?' on':'');
+
+    var on=$('btnOn'),off=$('btnOff');
+    on.disabled=running;
+    off.disabled=!running;
+    off.className='btn-off'+(running?' armed':'');
+    setInputs(running);
+  }
+
+  function renderRecs(){
+    var box=$('recs');
+    if(!recs.length){box.innerHTML='<div class="empty">还没有记录，点上机会开始计时</div>';return}
+    var h='';
+    recs.slice(0,6).forEach(function(r){
+      h+='<div class="rec"><div><div class="t">'+r.start.slice(5,16)+' → '+r.end.slice(11,16)
+        +'</div><div class="d">'+r.dur+' · '+r.rate.toFixed(2)+' 元/时</div></div>'
+        +'<div class="a">¥'+r.amount.toFixed(2)+'</div></div>';
+    });
+    box.innerHTML=h;
+  }
+
+  $('btnOn').addEventListener('click',function(){
+    sess={startAt:Date.now(),rate:rate(),plan:planH(),minfee:minfee()};
+    save(KEY,sess); render();
+  });
+
+  $('btnOff').addEventListener('click',function(){
+    if(!sess||!sess.startAt)return;
+    var start=new Date(sess.startAt),end=new Date();
+    var sec=(end-start)/1000, amt=money(sec,sess.rate,sess.minfee);
+    $('b1').textContent=start.toLocaleString('zh-CN',{hour12:false}).slice(5);
+    $('b2').textContent=end.toLocaleString('zh-CN',{hour12:false}).slice(5);
+    $('b3').textContent=durText(sec);
+    $('b4').textContent=sess.rate.toFixed(2)+' 元/小时';
+    $('b5').textContent=amt.toFixed(2);
+    $('mask').classList.add('show');
+
+    recs.unshift({start:nowStr(start),end:nowStr(end),dur:dur(sec),
+      rate:sess.rate,amount:amt});
+    recs=recs.slice(0,60); save(RKEY,recs);
+    sess=null; save(KEY,null);
+    render(); renderRecs();
+  });
+
+  $('btnBillOk').addEventListener('click',function(){$('mask').classList.remove('show')});
+
+  $('btnCsv').addEventListener('click',function(){
+    if(!recs.length)return;
+    var lines=['上机时间,下机时间,时长,单价(元/小时),金额(元)'];
+    recs.forEach(function(r){
+      lines.push([r.start,r.end,r.dur,r.rate.toFixed(2),r.amount.toFixed(2)].join(','));
+    });
+    var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='上机记录.csv'; a.click();
+  });
+
+  // 检测本机俱乐部服务是否在线
+  function ping(){
+    var badge=$('badge'),foot=$('footurl');
+    fetch('/api/site',{cache:'no-store'}).then(function(r){return r.ok?r.json():null})
+      .then(function(j){
+        if(j&&j.ok){
+          badge.textContent='系统在线'; badge.className='badge on';
+          foot.textContent='本机服务：'+location.host;
+        }else{throw 0}
+      }).catch(function(){
+        badge.textContent='离线计时'; badge.className='badge';
+        foot.textContent='通过本地文件打开';
+      });
+  }
+  $('adminlink').addEventListener('click',function(e){
+    if(location.protocol==='file:'){e.preventDefault();alert('请从 http://127.0.0.1:8000/desk.html 打开后再进后台')}
+  });
+
+  if(recs.length)renderRecs();
+  render(); ping();
+  setInterval(render,500);
+  setInterval(ping,15000);
+})();
+</script>
+</body>
+</html>
